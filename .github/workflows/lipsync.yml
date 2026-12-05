@@ -1,0 +1,200 @@
+# MÁQUINA 3 — Granja de lip-sync Wav2Lip en GitHub Actions (Doña Milagros)
+#
+# Un job por encuadre, hasta 20 runners CPU en paralelo (ubuntu-latest,
+# 2 vCPU / 7 GB RAM en el tier gratuito estándar). La ganancia NO es
+# velocidad por trabajo (~12-17 min/encuadre, igual que la VM): es el
+# PARALELISMO — 70 encuadres en ~4 oleadas de 20 en vez de ~18 h en serie.
+#
+# Flujo: prepare (manifiesto -> matriz JSON) -> lipsync (matriz, 1 encuadre
+# por runner) -> collect (junta todos los artifacts en un solo zip).
+#
+# Activos pesados (checkpoints 436+90 MB e inputs/) NO van en git (GitHub
+# rechaza archivos >100 MB en push normal): cada runner descarga el paquete
+# lipsync-gpu-paquete.zip de Google Drive con gdown y verifica los md5.
+# El código (driver + Wav2Lip CON el parche audio.py para librosa >= 0.8)
+# SÍ va en el repo y manda sobre la copia del zip.
+#
+# Lanzamiento manual: Actions -> "lipsync-wav2lip" -> Run workflow.
+#   only = "" corre el manifiesto entero; "12:5" corre un solo encuadre (PoC).
+
+name: lipsync-wav2lip
+
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'Solo estos trabajos "cap:enc" separados por coma (vacío = todos)'
+        required: false
+        default: ''
+      manifest:
+        description: 'Manifiesto a usar'
+        required: false
+        default: 'manifest.json'
+
+# Un solo lote a la vez: una segunda corrida espera en cola en vez de
+# competir por los 20 huecos de concurrencia gratuita.
+concurrency:
+  group: lipsync
+  cancel-in-progress: false
+
+env:
+  # Paquete en Drive (checkpoints + inputs + Wav2Lip): id verificado en casa.
+  PAQUETE_ID: '1HgwBYqAfiW4-hcHnNn-uXXX0L2z1Sloa'
+  MD5_WAV2LIP_GAN: 'dab6e3b3574d8c2e224f2b9f4054732e'
+  MD5_S3FD: '3b5a9888bf0beb93c177db5a18375a6c'
+
+jobs:
+  prepare:
+    name: prepare (manifiesto -> matriz)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - id: matrix
+        run: |
+          python3 scripts/make_matrix.py \
+            --manifest "${{ inputs.manifest }}" \
+            --only "${{ inputs.only }}" >> "$GITHUB_OUTPUT"
+
+  lipsync:
+    name: lip cap${{ matrix.cap }} enc${{ matrix.enc }}
+    needs: prepare
+    runs-on: ubuntu-latest
+    # 60 min de techo por encuadre: ~5 min de setup + ~15 min de render dan
+    # 3x de margen; un trabajo colgado no quema la tarde entera.
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false   # que un encuadre SIN_CARA/fallido no mate a los demás
+      max-parallel: 20   # techo de concurrencia del tier gratuito
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+          cache: pip
+
+      - name: ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg > /dev/null
+          ffmpeg -version | head -1
+
+      - name: Dependencias Python (torch CPU)
+        run: |
+          python3 -m pip install --upgrade pip
+          pip install torch==2.2.2 --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+
+      - name: Descargar paquete de Drive (checkpoints + inputs)
+        run: |
+          mkdir -p work
+          gdown "https://drive.google.com/uc?id=${PAQUETE_ID}" -O work/paquete.zip
+          ls -lh work/paquete.zip
+          cd work && unzip -q paquete.zip && ls lipsync-gpu/
+
+      - name: Verificar checkpoints (md5) y parche audio.py
+        run: |
+          cd work/lipsync-gpu
+          echo "${MD5_WAV2LIP_GAN}  Wav2Lip/checkpoints/wav2lip_gan.pth" | md5sum -c -
+          echo "${MD5_S3FD}  Wav2Lip/face_detection/detection/sfd/s3fd.pth" | md5sum -c -
+          # El código del REPO manda: driver y audio.py parcheado se copian
+          # encima de los del zip, para que un zip viejo nunca des-patche.
+          cp "$GITHUB_WORKSPACE/lipsync-driver-gpu.py" .
+          cp "$GITHUB_WORKSPACE/Wav2Lip/audio.py" Wav2Lip/audio.py
+
+      - name: Preparar audio del encuadre
+        id: audio
+        run: |
+          cd work/lipsync-gpu
+          if [ -n "${{ matrix.wav }}" ]; then
+            AUDIO="${{ matrix.wav }}"
+          else
+            # Sin wav cortado: rebanar el voicetrack (misma receta que
+            # run-batch-gpu.py: ffmpeg -ss START -t DUR).
+            mkdir -p temp-driver
+            AUDIO="temp-driver/lip-${{ matrix.cap }}-${{ matrix.enc }}.wav"
+            ffmpeg -y -v error -ss "${{ matrix.start }}" -i "${{ matrix.voicetrack }}" \
+              -t "${{ matrix.dur }}" "$AUDIO"
+          fi
+          echo "path=$AUDIO" >> "$GITHUB_OUTPUT"
+          ls -lh "${{ matrix.video }}" "$AUDIO"
+
+      - name: Lip-sync (driver v2, CPU)
+        id: driver
+        run: |
+          cd work/lipsync-gpu
+          mkdir -p outputs
+          set +e
+          python3 lipsync-driver-gpu.py \
+            --video "${{ matrix.video }}" \
+            --audio "${{ steps.audio.outputs.path }}" \
+            --out "${{ matrix.out }}" \
+            --device cpu \
+            --wav2lip-dir ./Wav2Lip \
+            --tmpdir ./temp-driver
+          rc=$?
+          set -e
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          if [ "$rc" -eq 2 ]; then
+            # Sin cara fiable: NO es un fallo. El build conserva el segmento
+            # original; dejamos constancia y el job termina en verde.
+            echo "SIN_CARA cap=${{ matrix.cap }} enc=${{ matrix.enc }}" \
+              > "outputs/SIN_CARA-cap${{ matrix.cap }}-enc${{ matrix.enc }}.txt"
+            echo "::warning::cap ${{ matrix.cap }} enc ${{ matrix.enc }}: SIN_CARA (se conserva el original)"
+            exit 0
+          fi
+          if [ "$rc" -ne 0 ]; then
+            echo "::error::driver rc=$rc en cap ${{ matrix.cap }} enc ${{ matrix.enc }}"
+            exit "$rc"
+          fi
+          ffprobe -v error -show_entries format=duration \
+            -of default=noprint_wrappers=1 "${{ matrix.out }}"
+
+      - name: Subir artifact (solo en éxito o SIN_CARA)
+        if: always() && (steps.driver.outputs.rc == '0' || steps.driver.outputs.rc == '2')
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.out_name }}
+          path: work/lipsync-gpu/${{ matrix.out }}
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Subir constancia SIN_CARA
+        if: always() && steps.driver.outputs.rc == '2'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sin-cara-cap${{ matrix.cap }}-enc${{ matrix.enc }}
+          path: work/lipsync-gpu/outputs/SIN_CARA-cap${{ matrix.cap }}-enc${{ matrix.enc }}.txt
+          retention-days: 7
+
+  collect:
+    name: collect (un solo zip con todos los lips)
+    needs: lipsync
+    if: always() && needs.lipsync.result != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Descargar y fusionar artifacts lip-*
+        uses: actions/download-artifact@v4
+        with:
+          pattern: lip-*
+          path: collected
+          merge-multiple: true
+      - name: Inventario
+        run: |
+          ls -lh collected/ || true
+          echo "lips recogidos: $(ls collected/*-lip.mp4 2>/dev/null | wc -l)"
+      - name: Zip final descargable
+        uses: actions/upload-artifact@v4
+        with:
+          name: lipsync-outputs-todos
+          path: collected/
+          if-no-files-found: warn
+          retention-days: 7
