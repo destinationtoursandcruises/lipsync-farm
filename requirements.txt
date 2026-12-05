@@ -1,0 +1,9 @@
+# Dependencias del runner (CPU). torch se instala APARTE desde el índice CPU
+# de PyTorch (ver workflow): el wheel CPU pesa ~190 MB; el wheel por defecto
+# de PyPI trae CUDA y pesa >800 MB — en un runner sin GPU es desperdicio.
+#   pip install torch==2.2.2 --index-url https://download.pytorch.org/whl/cpu
+numpy==1.26.4
+scipy==1.11.4
+librosa==0.10.2.post1
+opencv-python-headless==4.9.0.80
+gdown

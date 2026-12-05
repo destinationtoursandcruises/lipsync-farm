@@ -1,0 +1,205 @@
+{
+ "generated_from": "/home/hatch/workspace/shorts-motor-2026-11-29",
+ "jobs": [
+  {
+   "cap": 12,
+   "enc": 5,
+   "video": "inputs/v12rseg-5.mp4",
+   "out": "outputs/v12rseg-5-lip.mp4",
+   "video_seconds": 6.87,
+   "wav": "inputs/v12rlip-5.wav"
+  },
+  {
+   "cap": 12,
+   "enc": 6,
+   "video": "inputs/v12rseg-6.mp4",
+   "out": "outputs/v12rseg-6-lip.mp4",
+   "video_seconds": 5.6,
+   "wav": "inputs/v12rlip-6.wav"
+  },
+  {
+   "cap": 12,
+   "enc": 7,
+   "video": "inputs/v12rseg-7.mp4",
+   "out": "outputs/v12rseg-7-lip.mp4",
+   "video_seconds": 3.8,
+   "wav": "inputs/v12rlip-7.wav"
+  },
+  {
+   "cap": 12,
+   "enc": 8,
+   "video": "inputs/v12rseg-8.mp4",
+   "out": "outputs/v12rseg-8-lip.mp4",
+   "video_seconds": 4.67,
+   "wav": "inputs/v12rlip-8.wav"
+  },
+  {
+   "cap": 12,
+   "enc": 9,
+   "video": "inputs/v12rseg-9.mp4",
+   "out": "outputs/v12rseg-9-lip.mp4",
+   "video_seconds": 3.63,
+   "wav": "inputs/v12rlip-9.wav"
+  },
+  {
+   "cap": 12,
+   "enc": 10,
+   "video": "inputs/v12rseg-10.mp4",
+   "out": "outputs/v12rseg-10-lip.mp4",
+   "video_seconds": 3.33,
+   "wav": "inputs/v12rlip-10.wav"
+  },
+  {
+   "cap": 12,
+   "enc": 11,
+   "video": "inputs/v12rseg-11.mp4",
+   "out": "outputs/v12rseg-11-lip.mp4",
+   "video_seconds": 3.13,
+   "wav": "inputs/v12rlip-11.wav"
+  },
+  {
+   "cap": 13,
+   "enc": 7,
+   "video": "inputs/v13lseg-7.mp4",
+   "out": "outputs/v13lseg-7-lip.mp4",
+   "video_seconds": 6.47,
+   "wav": "inputs/v13llip-7.wav"
+  },
+  {
+   "cap": 13,
+   "enc": 8,
+   "video": "inputs/v13lseg-8.mp4",
+   "out": "outputs/v13lseg-8-lip.mp4",
+   "video_seconds": 7.93,
+   "wav": "inputs/v13llip-8.wav"
+  },
+  {
+   "cap": 13,
+   "enc": 11,
+   "video": "inputs/v13lseg-11.mp4",
+   "out": "outputs/v13lseg-11-lip.mp4",
+   "video_seconds": 6.73,
+   "wav": "inputs/v13llip-11.wav"
+  },
+  {
+   "cap": 13,
+   "enc": 12,
+   "video": "inputs/v13lseg-12.mp4",
+   "out": "outputs/v13lseg-12-lip.mp4",
+   "video_seconds": 5.5,
+   "wav": "inputs/v13llip-12.wav"
+  },
+  {
+   "cap": 13,
+   "enc": 13,
+   "video": "inputs/v13lseg-13.mp4",
+   "out": "outputs/v13lseg-13-lip.mp4",
+   "video_seconds": 8.6,
+   "wav": "inputs/v13llip-13.wav"
+  },
+  {
+   "cap": 13,
+   "enc": 14,
+   "video": "inputs/v13lseg-14.mp4",
+   "out": "outputs/v13lseg-14-lip.mp4",
+   "video_seconds": 7.03,
+   "wav": "inputs/v13llip-14.wav"
+  },
+  {
+   "cap": 13,
+   "enc": 15,
+   "video": "inputs/v13lseg-15.mp4",
+   "out": "outputs/v13lseg-15-lip.mp4",
+   "video_seconds": 6.23,
+   "wav": null,
+   "voicetrack": "inputs/cap13-largo-voicetrack.wav",
+   "start": 91.066,
+   "dur": 6.233
+  },
+  {
+   "cap": 13,
+   "enc": 16,
+   "video": "inputs/v13lseg-16.mp4",
+   "out": "outputs/v13lseg-16-lip.mp4",
+   "video_seconds": 7.63,
+   "wav": null,
+   "voicetrack": "inputs/cap13-largo-voicetrack.wav",
+   "start": 97.299,
+   "dur": 7.633
+  },
+  {
+   "cap": 13,
+   "enc": 21,
+   "video": "inputs/v13lseg-21.mp4",
+   "out": "outputs/v13lseg-21-lip.mp4",
+   "video_seconds": 6.57,
+   "wav": null,
+   "voicetrack": "inputs/cap13-largo-voicetrack.wav",
+   "start": 126.399,
+   "dur": 6.567
+  },
+  {
+   "cap": 13,
+   "enc": 22,
+   "video": "inputs/v13lseg-22.mp4",
+   "out": "outputs/v13lseg-22-lip.mp4",
+   "video_seconds": 5.4,
+   "wav": null,
+   "voicetrack": "inputs/cap13-largo-voicetrack.wav",
+   "start": 132.966,
+   "dur": 5.4
+  },
+  {
+   "cap": 13,
+   "enc": 23,
+   "video": "inputs/v13lseg-23.mp4",
+   "out": "outputs/v13lseg-23-lip.mp4",
+   "video_seconds": 6.37,
+   "wav": null,
+   "voicetrack": "inputs/cap13-largo-voicetrack.wav",
+   "start": 139.166,
+   "dur": 6.367
+  },
+  {
+   "cap": 13,
+   "enc": 24,
+   "video": "inputs/v13lseg-24.mp4",
+   "out": "outputs/v13lseg-24-lip.mp4",
+   "video_seconds": 5.83,
+   "wav": null,
+   "voicetrack": "inputs/cap13-largo-voicetrack.wav",
+   "start": 145.532,
+   "dur": 5.833
+  },
+  {
+   "cap": 13,
+   "enc": 25,
+   "video": "inputs/v13lseg-25.mp4",
+   "out": "outputs/v13lseg-25-lip.mp4",
+   "video_seconds": 5.47,
+   "wav": null,
+   "voicetrack": "inputs/cap13-largo-voicetrack.wav",
+   "start": 151.366,
+   "dur": 5.467
+  }
+ ],
+ "skipped": [
+  "12:1 (lip ya existe)",
+  "12:2 (lip ya existe)",
+  "12:3 (LIP_SKIP)",
+  "12:4 (lip ya existe)",
+  "13:1 (lip ya existe)",
+  "13:2 (lip ya existe)",
+  "13:3 (LIP_SKIP)",
+  "13:4 (LIP_SKIP)",
+  "13:5 (lip ya existe)",
+  "13:6 (lip ya existe)",
+  "13:9 (LIP_SKIP)",
+  "13:10 (LIP_SKIP)",
+  "13:17 (LIP_SKIP)",
+  "13:18 (LIP_SKIP)",
+  "13:19 (LIP_SKIP)",
+  "13:20 (LIP_SKIP)"
+ ],
+ "blocked": []
+}

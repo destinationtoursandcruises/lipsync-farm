@@ -1,0 +1,9 @@
+# Los checkpoints NUNCA van por git (436 MB + 90 MB; GitHub rechaza >100 MB
+# por push normal). Llegan a cada runner por gdown desde Drive.
+*.pth
+# El paquete y las salidas tampoco.
+work/
+outputs/
+temp-driver/
+*.zip
+__pycache__/
